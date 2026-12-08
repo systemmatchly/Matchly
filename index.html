@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchly Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a shipped product, calm and clear, matching the team's Figma screens (SDS 4.3)
+   IDEA: the real Matchly web app, every screen working on sample data
+   PICTURE: the working app itself; match rings carry the core idea
+   COLOUR and TYPE: navy bar, gold logo mark, royal-blue actions, warm off-white ground; Plus Jakarta Sans + Inter
+   LAYOUT: top navigation, 1180px content, cards; stacks to one column on phones */
+:root{color-scheme:light;--navy:#1E2A5E;--navy2:#172150;--gold:#F4B400;--blue:#2B47A8;--blue2:#213A8C;--bg:#F6F4EF;--card:#fff;--line:#E6E2D8;--ink:#1A2238;--mute:#5F6880;--green:#1F7A45;--greenbg:#E2F3E8;--amber:#9A5408;--amberbg:#FDF0DA;--red:#B42828;--redbg:#FCE6E6;--bluebg:#E7ECFA}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,Arial,sans-serif;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:28px;padding:0 max(3vw,16px);min-height:60px;position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:8px;font:800 21px 'Plus Jakarta Sans',Arial,sans-serif;color:#fff;white-space:nowrap}
+.logo::before{content:"";width:5px;height:24px;background:var(--gold);border-radius:2px}
+.nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+.nav button{flex:none;background:none;border:0;color:#C9D1EE;padding:19px 10px 17px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
+.nav button.on{color:#fff;border-bottom-color:var(--gold);font-weight:600}
+.nav button:hover{color:#fff}
+.tr{display:flex;align-items:center;gap:14px;white-space:nowrap}
+.ib{background:none;border:0;color:#DDE3F7;cursor:pointer;position:relative;padding:8px;display:flex;font-size:14px}
+.ib svg{width:20px;height:20px}
+.cnt{position:absolute;top:2px;right:0;background:var(--gold);color:var(--navy);font-size:11px;font-weight:700;border-radius:9px;padding:0 5px;line-height:16px}
+.av{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.av i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-size:12px;font-weight:700}
+.wrap{max-width:1180px;margin:0 auto;padding:32px max(3vw,16px) 48px}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.ph h1{font-size:28px}
+.sub{color:var(--mute);margin:4px 0 0;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h3{font-size:16px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:9px;padding:10px 18px;font-weight:600;font-size:14px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover{background:var(--blue2)}
+.btn.o{background:#fff;color:var(--ink);border-color:#C9CDD8}
+.btn.o:hover{border-color:var(--blue);color:var(--blue)}
+.btn.w{width:100%}
+.btn.red{background:#fff;color:var(--red);border-color:#E9B4B4}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:13px}
+.lnk{background:none;border:0;color:var(--blue);font-weight:600;cursor:pointer;padding:4px 0;font-size:13.5px}
+.lnk.red{color:var(--red)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #9DB0F0;outline-offset:2px}
+label.f{display:block;font-size:13px;font-weight:600;margin-bottom:14px}
+label.f>span{display:block;margin-bottom:6px}
+.in{width:100%;border:1px solid #D5D8E0;border-radius:9px;padding:10px 12px;font-size:16px;background:#fff;min-height:44px}
+textarea.in{min-height:90px;resize:vertical}
+.in.bad{border-color:var(--red);background:#FFF8F8}
+.emsg{color:var(--red);font-size:12.5px;font-weight:500;margin-top:5px}
+.bd{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.b-ready,.b-Accepted,.b-Verified,.b-Published,.b-Done{background:var(--greenbg);color:var(--green)}
+.b-almost,.b-Under,.b-Pending,.b-Preferred{background:var(--amberbg);color:var(--amber)}
+.b-not,.b-Rejected,.b-Required,.b-Closed{background:var(--redbg);color:var(--red)}
+.b-Submitted,.b-Interview,.b-info{background:var(--bluebg);color:var(--blue2)}
+.b-Withdrawn{background:#ECEDF1;color:#4B5368}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tag{background:var(--bluebg);color:var(--blue2);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:4px}
+.tag.v{background:var(--greenbg);color:var(--green)}
+.tag button{border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:2px 6px}
+.bar{height:8px;background:#E8EAF0;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.oc{display:flex;flex-direction:column;gap:12px}
+.oc h3{font-size:16px;margin:0}
+.meta{color:var(--mute);font-size:13px}
+.mr{display:flex;align-items:center;gap:14px}
+.ring{flex:none}
+.ring text{font:700 15px Inter,Arial,sans-serif;fill:var(--ink)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:600;padding:10px 12px;background:#F3F1EC;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px;border-bottom:1px solid #EFECE5;vertical-align:middle}
+.tbl tr.sel td{background:#EEF2FD}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:#F7F8FC}
+.scroll{overflow-x:auto}
+.note{background:#FFF7E3;border:1px solid #F3DFAA;color:#6B4A07;border-radius:10px;padding:10px 14px;font-size:13px}
+.info{background:var(--bluebg);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--blue2)}
+.empty{text-align:center;color:var(--mute);padding:28px}
+.foot{max-width:1180px;margin:0 auto;padding:0 max(3vw,16px) 32px;color:var(--mute);font-size:12.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sw{position:relative;width:44px;height:24px;flex:none}
+.sw input{opacity:0;width:100%;height:100%;margin:0;cursor:pointer;position:absolute;z-index:1}
+.sw i{position:absolute;inset:0;background:#C9CDD8;border-radius:12px;transition:.2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--blue)}
+.sw input:checked+i::after{transform:translateX(20px)}
+.ov{position:fixed;inset:0;background:rgba(18,24,48,.5);display:grid;place-items:center;z-index:50;padding:16px}
+.md{background:#fff;border-radius:16px;padding:26px;width:min(560px,100%);max-height:90vh;overflow:auto;animation:pop .18s ease-out}
+.md h2{font-size:20px;margin-bottom:8px}
+@keyframes pop{from{transform:translateY(10px);opacity:0}}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.tt{background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:pop .2s ease-out;max-width:92vw}
+.tt.err{background:var(--red)}
+.tt.ok{background:var(--green)}
+@media(max-width:900px){.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g2{grid-template-columns:minmax(0,1fr)}.top{flex-wrap:wrap;gap:0 16px}.nav{order:3;flex-basis:100%}.av span{display:none}}
+@media(max-width:600px){.g3{grid-template-columns:minmax(0,1fr)}.wrap{padding-top:22px}.ph h1{font-size:24px}.tbl{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+/* auth */
+.auth{min-height:100vh;background:var(--navy);display:flex;flex-direction:column;align-items:center;padding:56px 16px}
+.auth .logo{font-size:30px}
+.auth .tg{color:#AFB9DF;font-size:14px;margin:6px 0 26px}
+.ab{background:#fff;border-radius:16px;padding:30px;width:min(430px,100%);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.ab h1{font-size:22px}
+.demo{margin-top:20px;width:min(430px,100%);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px;color:#DDE3F7;font-size:13px}
+.demo b{color:#fff}
+.demo button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px;margin:6px 6px 0 0;min-height:36px}
+.demo button:hover{background:rgba(255,255,255,.18)}
+.cvp{background:#fff;box-shadow:0 6px 24px rgba(20,30,60,.12);border-radius:8px;padding:28px;font-size:13px}
+.cvp h2{font-size:22px}
+.cvp .sec{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--blue);margin:14px 0 4px}
+.cvp.Modern{border-top:6px solid var(--gold)}
+.cvp.Modern .sec{color:var(--amber)}
+.tl{display:flex;gap:0;margin-top:8px}
+.tl div{flex:1;position:relative;padding-top:20px;font-size:12.5px}
+.tl div::before{content:"";position:absolute;top:5px;left:0;width:11px;height:11px;border-radius:50%;background:var(--blue)}
+.tl div::after{content:"";position:absolute;top:10px;left:14px;right:6px;height:2px;background:#D5D9E6}
+.tl div:last-child::after{display:none}
+.ni{display:flex;gap:12px;padding:14px 16px;border-radius:10px;cursor:pointer;border:0;background:none;width:100%;text-align:left}
+.ni.un{background:#EEF2FD}
+.ni:hover{background:#F3F5FB}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--blue);margin-top:7px;flex:none}
+.dot.r{background:transparent;border:1px solid #C9CDD8}
+.stat{font:800 30px 'Plus Jakarta Sans',Arial,sans-serif;margin-top:6px}
+.hb{display:grid;grid-template-columns:120px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13px;margin-bottom:10px}
+</style>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast" aria-live="polite"></div>
+<script>
+{
+/* ---------- reference data (SRS A-3 common lists) ---------- */
+const SK=['Python','SQL','Java','HTML/CSS','JavaScript','Git and GitHub','Power BI','Statistics','Advanced Excel','Networking','Linux','Cloud (Azure)','Cybersecurity basics','Problem solving','Data visualization','Docker'];
+const AC=['Data Structures','Database Systems','Software Engineering','Web Development','Computer Networks','Operating Systems','Probability and Statistics','Information Security'];
+const MJ=['Computer Science','Information Systems','Computer Engineering','Cybersecurity'];
+const DUR=['6 weeks','8 weeks','3 months','6 months'];
+const LC=[
+{n:'Power BI Data Analyst',p:'Satr',d:'20 hours',c:'Free',cov:['Power BI','Data visualization'],u:'https://satr.codes'},
+{n:'Introduction to Statistics',p:'Doroob',d:'6 weeks',c:'Free',cov:['Statistics','Probability and Statistics'],u:'https://doroob.sa'},
+{n:'Advanced Excel for Business',p:'Coursera',d:'4 weeks',c:'SAR 150',cov:['Advanced Excel'],u:'https://www.coursera.org'},
+{n:'Git and GitHub Essentials',p:'Doroob',d:'4 weeks',c:'Free',cov:['Git and GitHub'],u:'https://doroob.sa'},
+{n:'Cloud Basics on Azure',p:'Microsoft Learn',d:'10 hours',c:'Free',cov:['Cloud (Azure)'],u:'https://learn.microsoft.com'},
+{n:'Networking Essentials',p:'Cisco Networking Academy',d:'5 weeks',c:'Free',cov:['Networking','Computer Networks'],u:'https://www.netacad.com'},
+{n:'Linux Essentials',p:'Cisco Networking Academy',d:'4 weeks',c:'Free',cov:['Linux','Operating Systems'],u:'https://www.netacad.com'},
+{n:'Introduction to Cybersecurity',p:'Cisco Networking Academy',d:'6 weeks',c:'Free',cov:['Cybersecurity basics','Information Security'],u:'https://www.netacad.com'},
+{n:'JavaScript for Beginners',p:'Satr',d:'3 weeks',c:'Free',cov:['JavaScript','Web Development'],u:'https://satr.codes'},
+{n:'Docker Fundamentals',p:'Coursera',d:'3 weeks',c:'SAR 120',cov:['Docker'],u:'https://www.coursera.org'},
+{n:'Python for Everybody',p:'Coursera',d:'8 weeks',c:'Free',cov:['Python'],u:'https://www.coursera.org'},
+{n:'SQL Basics',p:'Satr',d:'2 weeks',c:'Free',cov:['SQL','Database Systems','Data Structures'],u:'https://satr.codes'}];
+/* SDS Table 38 starting values */
+const W={major:20,gpa:20,skills:40,courses:20},REQ_X=2,READY=80,ALMOST=50,REC_MIN=50,ALERT=70;
+const STS=['Submitted','Under Review','Interview Scheduled','Accepted','Rejected','Withdrawn'];
+
+/* ---------- sample data ---------- */
+function seed(){
+ const st=(id,name,email,major,level,gpa,skills,courses,x={})=>Object.assign({id,role:'student',name,email,pw:'Matchly123',major,level,gpa,skills,courses,exp:[],certs:[],visible:true,phone:'05X XXX XXXX',summary:'',tpl:'Classic',active:true,nMatch:true},x);
+ const r=(name,pri,kind='skill')=>({name,pri,kind});
+ const o=(id,title,org,owner,city,type,dur,major,minGpa,deadline,status,reqs,desc,rating)=>({id,title,org,owner,city,type,dur,major,minGpa,deadline,status,reqs,desc,rating,created:'01/11/2026'});
+ const h=(s,at)=>({s,at});
+ return {v:1,seq:100,session:null,fails:{},
+ users:[
+  st('noura','Noura Alharbi','noura@iau.edu.sa','Computer Science',8,3.8,['Python','SQL','Java','HTML/CSS','Problem solving','Power BI'],['Data Structures','Database Systems','Software Engineering','Web Development'],{
+   exp:[{t:'Graduation project: course registration app',k:'Project',d:'Jan – May 2026'},{t:'IT help desk volunteer',k:'Volunteering',d:'Summer 2025'}],
+   certs:[{n:'Python_certificate.pdf',s:'Python',st:'Verified'},{n:'PowerBI_certificate.pdf',s:'Power BI',st:'Pending verification'}],
+   summary:'Computer Science student (GPA 3.80 / 5.00) interested in software engineering and data. Experienced with Python, SQL and web development.'}),
+  st('lama','Lama Alqahtani','lama@iau.edu.sa','Computer Science',7,3.65,['Python','SQL','Java','Git and GitHub'],['Data Structures','Database Systems']),
+  st('reem','Reem Alotaibi','reem@iau.edu.sa','Information Systems',8,3.7,['Python','SQL','Power BI','Statistics'],['Database Systems','Probability and Statistics']),
+  st('hessa','Hessa Aldossary','hessa@iau.edu.sa','Computer Science',6,3.4,['Java','HTML/CSS','JavaScript'],['Data Structures','Web Development']),
+  st('shahad','Shahad Alzahrani','shahad@iau.edu.sa','Computer Science',7,3.25,['Python','Problem solving'],['Software Engineering'],{visible:false}),
+  {id:'sabic',role:'company',name:'SABIC HR',org:'SABIC',email:'sabic@matchly.demo',pw:'Matchly123',verified:true,active:true,phone:'013 XXX XXXX'},
+  {id:'jtc',role:'company',name:'Al-Jubail Tech HR',org:'Al-Jubail Tech Co.',email:'hr@jubailtech.demo',pw:'Matchly123',verified:false,active:true,phone:'013 XXX XXXX',doc:'commercial_registration.pdf'},
+  {id:'admin',role:'admin',name:'Admin',email:'admin@matchly.sa',pw:'Admin1234',active:true}],
+ opps:[
+  o('o1','Software Engineering Co-op','SABIC','sabic','Jubail','Cooperative','6 months','Computer Science',3.5,'2027-01-30','published',[r('Python','required'),r('SQL','required'),r('Git and GitHub','preferred'),r('Data Structures','required','course')],'Join the digital solutions team to build and test internal web applications. You will work with Python, SQL and REST services with an assigned mentor, and present a final project at the end of the training.',4.3),
+  o('o2','Data Analyst Summer Training','STC','other','Riyadh','Summer','8 weeks','Computer Science',4.0,'2027-01-20','published',[r('Power BI','required'),r('SQL','required'),r('Probability and Statistics','required','course'),r('Advanced Excel','preferred')],'Work with the analytics team on real dashboards. You will clean data with SQL, build Power BI reports and present insights to business owners.',4.6),
+  o('o3','IT Support Co-op',"Ma'aden",'other','Ras Al-Khair','Cooperative','6 months','Computer Science',3.0,'2027-02-10','published',[r('Networking','required'),r('Problem solving','required'),r('Linux','preferred'),r('Computer Networks','preferred','course')],'Support users and infrastructure across the site: troubleshoot devices, manage accounts and help maintain the local network.',4.1),
+  o('o4','Network Engineer Trainee','Marafiq','other','Jubail','Summer','3 months','Computer Science',3.0,'2027-01-15','published',[r('Problem solving','required'),r('Networking','preferred'),r('Linux','preferred'),r('Computer Networks','preferred','course')],'Shadow network engineers, configure switches in a lab environment and document network changes.',4.0),
+  o('o5','Cybersecurity Trainee','Aramco','other','Dhahran','Cooperative','6 months','Computer Science',3.5,'2027-02-01','published',[r('Cybersecurity basics','required'),r('Python','preferred'),r('Linux','preferred'),r('Information Security','preferred','course')],'Join the security operations team to monitor alerts, review access and learn incident response.',4.5),
+  o('o6','Web Developer Intern','Royal Commission','other','Jubail','Summer','8 weeks','Computer Science',3.0,'2027-01-25','published',[r('HTML/CSS','required'),r('JavaScript','required'),r('Git and GitHub','preferred'),r('Web Development','required','course')],'Build and improve public service web pages with the digital team, from design to testing.',3.9),
+  o('o7','Cloud Support Co-op','Al-Jubail Tech Co.','jtc','Jubail','Cooperative','6 months','Computer Science',3.25,'2027-02-15','pending',[r('Cloud (Azure)','required'),r('Linux','preferred'),r('Python','preferred')],'Help customers deploy and monitor applications on Microsoft Azure.',0),
+  o('o8','Data Engineering Co-op','SABIC','sabic','Jubail','Cooperative','6 months','Computer Science',3.5,'2026-11-20','published',[r('Python','required'),r('SQL','required'),r('Docker','preferred')],'Build data pipelines for plant analytics. This opportunity is now closed.',4.2)],
+ apps:[
+  {id:'a1',opp:'o2',stu:'noura',status:'Interview Scheduled',hist:[h('Submitted','09/11/2026 09:14'),h('Under Review','10/11/2026 13:20'),h('Interview Scheduled','17/11/2026 15:40')],iv:{when:'2026-12-15T10:00',type:'Remote',where:'Microsoft Teams link',resp:'pending'}},
+  {id:'a2',opp:'o4',stu:'noura',status:'Under Review',hist:[h('Submitted','03/11/2026 11:02'),h('Under Review','06/11/2026 10:15')]},
+  {id:'a3',opp:'o6',stu:'noura',status:'Rejected',hist:[h('Submitted','28/10/2026 16:45'),h('Rejected','05/11/2026 12:00')]},
+  {id:'a4',opp:'o3',stu:'noura',status:'Withdrawn',hist:[h('Submitted','20/10/2026 08:30'),h('Withdrawn','24/10/2026 19:05')]},
+  {id:'a5',opp:'o1',stu:'lama',status:'Submitted',hist:[h('Submitted','12/11/2026 10:10')]},
+  {id:'a6',opp:'o1',stu:'reem',status:'Interview Scheduled',hist:[h('Submitted','08/11/2026 09:00'),h('Under Review','09/11/2026 14:00'),h('Interview Scheduled','11/11/2026 11:30')],iv:{when:'2026-12-14T11:00',type:'In person',where:'SABIC office, Jubail',resp:'confirmed'}},
+  {id:'a7',opp:'o1',stu:'hessa',status:'Submitted',hist:[h('Submitted','13/11/2026 13:25')]},
+  {id:'a8',opp:'o1',stu:'shahad',status:'Rejected',hist:[h('Submitted','05/11/2026 15:00'),h('Rejected','10/11/2026 09:40')]}],
+ notifs:[
+  {id:'n1',to:'noura',title:'Interview scheduled',msg:'STC scheduled an interview for Data Analyst Summer Training on 15/12/2026, 10:00 AM.',at:'17/11/2026 15:40',read:false,go:'apps'},
+  {id:'n2',to:'noura',title:'Deadline in 3 days',msg:'Cybersecurity Trainee at Aramco is in your saved list but you have not applied yet.',at:'18/11/2026 09:00',read:false,go:'opps'},
+  {id:'n3',to:'noura',title:'Certificate verified',msg:'Your Python certificate was verified by Dr. Maha K.',at:'15/11/2026 14:10',read:true,go:'profile'},
+  {id:'n4',to:'sabic',title:'New application',msg:'Hessa Aldossary applied for Software Engineering Co-op.',at:'13/11/2026 13:25',read:false,go:'cApps'},
+  {id:'n5',to:'admin',title:'New company registration',msg:'Al-Jubail Tech Co. is waiting for verification.',at:'10/11/2026 08:15',read:false,go:'aDash'}],
+ saved:{noura:['o5']},done:{noura:['o2|Power BI']},
+ audit:[{at:'01/11/2026 10:00',who:'Admin',act:'Verify company',tgt:'SABIC',det:'Commercial registration checked'},{at:'02/11/2026 09:30',who:'Admin',act:'Publish opportunity',tgt:'Software Engineering Co-op',det:''}]};
+}
+const KEY='matchly-prototype-v1';
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||S.v!==1)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const stamp=()=>{const d=new Date();return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fd=s=>{if(!s)return '';const [y,m,d]=s.slice(0,10).split('-');return `${d}/${m}/${y}`};
+const fdt=s=>{if(!s)return '';return fd(s)+' · '+s.slice(11,16)};
+const id=p=>p+(++S.seq);
+const user=i=>S.users.find(u=>u.id===i);
+const opp=i=>S.opps.find(o=>o.id===i);
+const me=()=>user(S.session);
+const isOpen=o=>o.status==='published'&&o.deadline>=today();
+const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const notify=(to,title,msg,go)=>S.notifs.unshift({id:id('n'),to,title,msg,at:stamp(),read:false,go});
+const audit=(act,tgt,det='')=>S.audit.unshift({at:stamp(),who:me()?me().name:'System',act,tgt,det});
+const opts=(arr,sel,ph)=>(ph?`<option value="">${esc(ph)}</option>`:'')+arr.map(a=>{const [v,l]=Array.isArray(a)?a:[a,a];return `<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(l)}</option>`}).join('');
+
+/* ---------- Smart Matching Engine (SDS 7.4, 8.8) ---------- */
+const complete=s=>!!(s.major&&s.gpa!==''&&s.gpa!=null&&s.skills&&s.skills.length);
+function match(s,o){
+ if(!complete(s))return null;
+ const it=[{label:'Major: '+o.major,key:o.major,kind:'major',crit:'major',pri:'required',met:s.major===o.major}];
+ if(o.minGpa)it.push({label:`GPA ${Number(o.minGpa).toFixed(2)} or higher`,key:'GPA',kind:'gpa',crit:'gpa',pri:'required',met:Number(s.gpa)>=Number(o.minGpa)});
+ o.reqs.forEach(r=>it.push({label:r.kind==='course'?'Course: '+r.name:r.name,key:r.name,kind:r.kind,crit:r.kind==='course'?'courses':'skills',pri:r.pri,met:r.kind==='course'?s.courses.includes(r.name):s.skills.includes(r.name)}));
+ const n={};it.forEach(i=>n[i.crit]=(n[i.crit]||0)+1);
+ let tot=0,got=0;
+ it.forEach(i=>{i.w=W[i.crit]/n[i.crit]*(i.pri==='required'?REQ_X:1);tot+=i.w;if(i.met)got+=i.w});
+ const pct=Math.round(got/tot*100),unmet=it.filter(i=>!i.met);
+ let ready=unmet.some(i=>i.pri==='required')?'not':pct>=READY?'ready':pct>=ALMOST?'almost':'not';
+ return {pct,ready,items:it,unmet,metN:it.length-unmet.length};
+}
+const RL={ready:'Ready',almost:'Almost Ready',not:'Not Ready'};
+const rcol=p=>p>=80?'#1F8A4C':p>=60?'#D9822B':'#C53030';
+function ring(m,sz=62){
+ const r=sz/2-6,c=2*Math.PI*r,p=m?m.pct:0;
+ return `<svg class="ring" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" role="img" aria-label="${m?p+'% match':'No match yet'}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="#ECEEF3" stroke-width="6"/>${m?`<circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${rcol(p)}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 ${sz/2} ${sz/2})"/>`:''}<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" style="font-size:${sz>90?26:15}px">${m?p+'%':'–'}</text></svg>`;
+}
+const rb=m=>m?`<span class="bd b-${m.ready}">${RL[m.ready]}</span>`:'<span class="bd b-Withdrawn">Profile incomplete</span>';
+const sb=s=>`<span class="bd b-${s.split(' ')[0]}">${esc(s)}</span>`;
+const ICON={
+ save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+ saved:'<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+ mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'};
+
+/* ---------- toast & modal ---------- */
+function toast(msg,type=''){const box=$('#toast');while(box.children.length>1)box.firstChild.remove();const t=document.createElement('div');t.className='tt '+type;t.textContent=msg;$('#toast').appendChild(t);setTimeout(()=>t.remove(),3400)}
+function modal(html){$('#modal').innerHTML=`<div class="ov" data-act="ovclose"><div class="md" role="dialog" aria-modal="true">${html}</div></div>`;const f=$('#modal input,#modal select,#modal textarea,#modal button');if(f)f.focus()}
+const close=()=>{$('#modal').innerHTML=''};
+
+/* ---------- routing ---------- */
+let V='login',P={};
+const ROLE_HOME={student:'dash',company:'cOpps',admin:'aDash'};
+const NAV={student:[['dash','Dashboard'],['opps','Opportunities'],['profile','My Profile'],['plan','Development Plan'],['apps','Applications'],['cv','My CV']],company:[['cOpps','My Opportunities'],['cPost','Post Opportunity'],['cApps','Applicants']],admin:[['aDash','Dashboard'],['aAudit','Audit Log']]};
+function go(v,p={}){V=v;P=p;close();render();window.scrollTo(0,0)}
+function render(){
+ const u=me();
+ if(!u){$('#app').innerHTML=V==='signup'?vSignup():vLogin();return}
+ const view=VIEWS[V];
+ let body;
+ if(!view){V=ROLE_HOME[u.role];return render()}
+ if(!view[0].includes(u.role))body=`<div class="wrap"><div class="card empty"><h2>Access denied</h2><p>Access denied. You do not have permission to view this page.</p></div></div>`;
+ else body=view[1](u);
+ const un=S.notifs.filter(n=>n.to===u.id&&!n.read).length;
+ const navOn=V==='opp'?'opps':V;
+ $('#app').innerHTML=`<header class="top"><div class="logo">Matchly</div><nav class="nav" aria-label="Main">${NAV[u.role].map(([v,l])=>`<button data-act="go" data-v="${v}" class="${navOn===v?'on':''}">${l}</button>`).join('')}</nav>
+ <div class="tr"><button class="ib" data-act="go" data-v="notifs" aria-label="Notifications, ${un} unread">${ICON.bell}${un?`<span class="cnt">${un}</span>`:''}</button><button class="ib" data-act="help">Help</button><div class="av"><i>${esc(ini(u.name))}</i><span>${esc(u.name.split(' ')[0])}${u.name.split(' ')[1]?' '+esc(u.name.split(' ')[1][0])+'.':''}</span></div><button class="ib" data-act="logout">Log out</button></div></header>
+ <main>${body}</main>
+ <footer class="foot"><span>Matchly prototype · Group 3 · all people, companies and numbers are sample data for demonstration</span><button class="lnk" data-act="reset">Reset demo data</button></footer>`;
+}
+
+/* ---------- auth ---------- */
+function vLogin(){
+ const e=P.err||'';
+ return `<div class="auth"><div class="logo">Matchly</div><p class="tg">Summer and co-op training, matched to your profile</p>
+ <form class="ab" data-form="login" novalidate><h1>Log in</h1><p class="sub" style="margin-bottom:20px">Welcome back. Enter your details to continue.</p>
+ <label class="f"><span>Email</span><input class="in${e?' bad':''}" name="email" type="email" autocomplete="username" placeholder="name@example.com" value="${esc(P.email||'')}"></label>
+ <label class="f"><span>Password</span><input class="in${e?' bad':''}" name="pw" type="password" autocomplete="current-password" placeholder="••••••••">${e?`<div class="emsg">${esc(e)}</div>`:''}</label>
+ <div style="text-align:right;margin:-6px 0 14px"><button type="button" class="lnk" data-act="forgot">Forgot password?</button></div>
+ <button class="btn w">Log in</button>
+ <p class="sub" style="text-align:center;margin-top:16px">New to Matchly? <button type="button" class="lnk" data-act="go" data-v="signup">Create an account</button></p></form>
+ <div class="demo"><b>Demo accounts</b> (sample data). Tap one to fill the form:<br>
+ <button data-act="fill" data-e="noura@iau.edu.sa" data-p="Matchly123">Student · Noura</button><button data-act="fill" data-e="sabic@matchly.demo" data-p="Matchly123">Company · SABIC HR</button><button data-act="fill" data-e="admin@matchly.sa" data-p="Admin1234">Administrator</button></div></div>`;
+}
+function vSignup(){
+ const t=P.type||'Student',e=P.err||{},org=t!=='Student';
+ if(P.done)return `<div class="auth"><div class="logo">Matchly</div><p class="tg">Summer and co-op training, matched to your profile</p><div class="ab"><h1>${org?'Request sent':'Check your email'}</h1>
+ <p class="sub" style="margin:10px 0 20px">${org?'Your request was sent for verification. You will be notified of the decision.':'Your account was created. Please check your email to activate it.'}</p>
+ ${org?'<button class="btn w" data-act="go" data-v="login">Back to log in</button>':`<div class="info" style="margin-bottom:14px">Demo: the verification email is simulated.</div><button class="btn w" data-act="activate" data-id="${esc(P.done)}">Open activation link</button>`}</div></div>`;
+ const fld=(n,l,type='text',ph='')=>`<label class="f"><span>${l} *</span><input class="in${e[n]?' bad':''}" name="${n}" type="${type}" placeholder="${ph}" value="${esc((P.v||{})[n]||'')}">${e[n]?`<div class="emsg">${esc(e[n])}</div>`:''}</label>`;
+ return `<div class="auth"><div class="logo">Matchly</div><p class="tg">Summer and co-op training, matched to your profile</p>
+ <form class="ab" data-form="signup" novalidate><h1>Create your account</h1><p class="sub" style="margin-bottom:20px">${org?'Companies and course providers are verified by an administrator.':'Choose your account type to get started.'}</p>
+ <label class="f"><span>Account type</span><select class="in" name="type" data-chg="acct">${opts(['Student','Company','Course Provider'],t)}</select></label>
+ ${org?fld('org','Organization name','text','e.g. Al-Jubail Tech Co.')+fld('phone','Contact number','tel','05X XXX XXXX'):fld('name','Full name','text','e.g. Sara Ahmed')}
+ ${fld('email','Email','email',org?'name@company.com':'name@iau.edu.sa')}
+ <label class="f"><span>Password *</span><input class="in${e.pw?' bad':''}" name="pw" type="password" placeholder="••••••••"><div class="${e.pw?'emsg':'sub'}" style="font-size:12px">${esc(e.pw||'At least 8 characters, with letters and numbers.')}</div></label>
+ ${org?`<label class="f"><span>Commercial registration or licence (PDF) *</span><input class="in${e.doc?' bad':''}" name="doc" type="file" accept=".pdf,application/pdf">${e.doc?`<div class="emsg">${esc(e.doc)}</div>`:''}</label>`:''}
+ <button class="btn w">${org?'Submit for verification':'Create account'}</button>
+ <p class="sub" style="text-align:center;margin-top:16px">Already have an account? <button type="button" class="lnk" data-act="go" data-v="login">Log in</button></p></form></div>`;
+}
+
+/* ---------- student views ---------- */
+function oppCard(u,o){
+ const m=match(u,o),sv=(S.saved[u.id]||[]).includes(o.id);
+ return `<div class="card oc"><div><h3>${esc(o.title)}</h3><div class="meta">${esc(o.org)} · ${esc(o.city)} · ${esc(o.type)} · ${esc(o.dur)}</div></div>
+ <div class="mr">${ring(m)}<div>${rb(m)}<div class="meta" style="margin-top:4px">${isOpen(o)?'Apply by '+fd(o.deadline):'Closed'}</div></div></div>
+ <div class="row" style="flex-wrap:nowrap"><button class="btn o" style="flex:1" data-act="open" data-id="${o.id}">View details</button><button class="btn o" style="padding:0 12px;color:${sv?'var(--blue)':'inherit'}" data-act="save" data-id="${o.id}" aria-label="${sv?'Remove from saved':'Save opportunity'}">${sv?ICON.saved:ICON.save}</button></div></div>`;
+}
+const profPct=u=>{const parts=[u.major,u.level,u.gpa!==''&&u.gpa!=null,u.skills.length,u.courses.length,u.exp.length,u.certs.length];return Math.round(parts.filter(Boolean).length/parts.length*100)};
+function vDash(u){
+ const mine=S.apps.filter(a=>a.stu===u.id),cnt=s=>mine.filter(a=>a.status===s).length;
+ const iv=mine.find(a=>a.status==='Interview Scheduled'&&a.iv);
+ const srt=P.sort||'match';
+ let rec=S.opps.filter(isOpen).map(o=>({o,m:match(u,o)}));
+ if(complete(u))rec=rec.filter(x=>x.m.pct>=REC_MIN);
+ rec.sort((a,b)=>srt==='deadline'?a.o.deadline.localeCompare(b.o.deadline):(b.m?b.m.pct:0)-(a.m?a.m.pct:0));
+ const pp=profPct(u);
+ return `<div class="wrap"><div class="ph"><div><h1>Hello, ${esc(u.name.split(' ')[0])}</h1><p class="sub">Here is where you stand this week.</p></div></div>
+ <div class="g3" style="margin-bottom:28px">
+ <div class="card"><h3>Profile completion</h3><div class="row" style="flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${pp}%"></i></div><b>${pp}%</b></div><p class="sub" style="margin:10px 0 14px">${pp<100?'Add your experience and certificates to complete your profile.':'Your profile is complete.'}</p><button class="btn" data-act="go" data-v="profile">Complete profile</button></div>
+ <div class="card"><h3>My applications</h3>${['Submitted','Under Review','Interview Scheduled','Accepted'].map(s=>`<div class="row" style="justify-content:space-between;margin-bottom:8px">${sb(s)}<b>${cnt(s)}</b></div>`).join('')}<button class="lnk" data-act="go" data-v="apps">View all applications</button></div>
+ <div class="card"><h3>Upcoming interview</h3>${iv?`<b>${esc(opp(iv.opp).title)}</b><p class="sub" style="margin:4px 0 14px">${esc(opp(iv.opp).org)} · ${fdt(iv.iv.when)} · ${esc(iv.iv.type)}</p>${iv.iv.resp==='pending'?`<div class="row"><button class="btn" data-act="ivr" data-id="${iv.id}" data-r="confirmed">Confirm</button><button class="btn o" data-act="ivr" data-id="${iv.id}" data-r="change_requested">Reschedule</button></div>`:`<span class="bd b-${iv.iv.resp==='confirmed'?'Accepted':'Under'}">${iv.iv.resp==='confirmed'?'Confirmed':'New time requested'}</span>`}`:'<p class="sub">No upcoming interviews.</p>'}</div></div>
+ <div class="ph"><div><h2 style="font-size:20px">Recommended for you</h2><p class="sub">Opportunities ranked by how well they match your profile.</p></div>
+ <label class="f" style="margin:0;min-width:200px"><span>Sort by</span><select class="in" data-chg="dsort">${opts([['match','Match % (high to low)'],['deadline','Deadline (soonest)']],srt)}</select></label></div>
+ ${complete(u)?'':'<div class="note" style="margin-bottom:16px">Complete your profile to see your match.</div>'}
+ ${rec.length?`<div class="g3">${rec.slice(0,6).map(x=>oppCard(u,x.o)).join('')}</div>`:'<div class="card empty">No recommendations above 50% yet. Follow a development plan to raise your match.</div>'}</div>`;
+}
+function vOpps(u){
+ const f=P.f||(P.f={q:'',type:'',major:'',city:'',dur:'',org:'',min:'',sort:'match'});
+ const pub=S.opps.filter(o=>o.status==='published');
+ let list=pub.map(o=>({o,m:match(u,o)})).filter(({o,m})=>{
+  const q=f.q.trim().toLowerCase();
+  if(q&&!(o.title+' '+o.org+' '+o.reqs.map(r=>r.name).join(' ')).toLowerCase().includes(q))return false;
+  if(f.type&&o.type!==f.type)return false;if(f.major&&o.major!==f.major)return false;if(f.city&&o.city!==f.city)return false;if(f.dur&&o.dur!==f.dur)return false;if(f.org&&o.org!==f.org)return false;
+  if(f.min&&(!m||m.pct<Number(f.min)))return false;return true});
+ list.sort((a,b)=>f.sort==='deadline'?a.o.deadline.localeCompare(b.o.deadline):(b.m?b.m.pct:0)-(a.m?a.m.pct:0));
+ const per=6,pages=Math.max(1,Math.ceil(list.length/per)),pg=Math.min(P.pg||1,pages);
+ const uniq=k=>[...new Set(pub.map(o=>o[k]))].sort();
+ const sel=(k,l,arr,ph)=>`<label class="f" style="margin:0"><span>${l}</span><select class="in" data-chg="flt" data-k="${k}">${opts(arr,f[k],ph)}</select></label>`;
+ return `<div class="wrap"><div class="ph"><div><h1>Opportunities</h1><p class="sub">Summer and co-op training from verified companies.</p></div></div>
+ <div class="card" style="margin-bottom:22px"><form data-form="search" class="row" style="flex-wrap:nowrap;margin-bottom:16px" role="search"><input class="in" name="q" placeholder="Title, organization or skill" value="${esc(f.q)}" aria-label="Search"><button class="btn">Search</button></form>
+ <div class="g3">${sel('type','Training type',['Summer','Cooperative'],'All types')}${sel('major','Major',MJ,'All majors')}${sel('city','Location',uniq('city'),'Any location')}${sel('dur','Duration',DUR,'Any duration')}${sel('org','Organization',uniq('org'),'Any organization')}${sel('min','Minimum match',[['50','50% or more'],['60','60% or more'],['80','80% or more']],'Any match')}</div></div>
+ <div class="ph" style="align-items:center"><div class="row"><b>${list.length} opportunities found</b><button class="lnk" data-act="clearf">Clear filters</button></div><label class="f" style="margin:0;min-width:200px"><span>Sort by</span><select class="in" data-chg="flt" data-k="sort">${opts([['match','Match % (high to low)'],['deadline','Deadline (soonest)']],f.sort)}</select></label></div>
+ ${list.length?`<div class="g3">${list.slice((pg-1)*per,pg*per).map(x=>oppCard(u,x.o)).join('')}</div>`:'<div class="card empty">No opportunities match your search. Try changing the filters.</div>'}
+ ${pages>1?`<div class="row" style="justify-content:center;margin-top:22px"><button class="btn o sm" data-act="pg" data-p="${pg-1}" ${pg<2?'disabled':''}>Previous</button>${Array.from({length:pages},(_,i)=>`<button class="btn sm ${i+1===pg?'':'o'}" data-act="pg" data-p="${i+1}">${i+1}</button>`).join('')}<button class="btn o sm" data-act="pg" data-p="${pg+1}" ${pg>=pages?'disabled':''}>Next</button></div>`:''}</div>`;
+}
+function vOpp(u){
+ const o=opp(P.id);if(!o)return '<div class="wrap">Not found</div>';
+ const m=match(u,o),sv=(S.saved[u.id]||[]).includes(o.id),applied=S.apps.find(a=>a.opp===o.id&&a.stu===u.id&&a.status!=='Withdrawn');
+ const prefMiss=m?m.unmet.filter(i=>i.pri==='preferred').map(i=>i.key):[];
+ return `<div class="wrap"><button class="lnk" data-act="go" data-v="opps" style="margin-bottom:14px">← Back to results</button><div class="g2"><div class="col">
+ <div class="card"><h1 style="font-size:26px">${esc(o.title)}</h1><p class="sub">${esc(o.org)} · ${esc(o.city)} · ${esc(o.type)} · ${esc(o.dur)} · Apply by ${fd(o.deadline)}</p>
+ <div class="row" style="margin:12px 0 8px"><span class="bd b-info">${esc(o.type)}</span><span class="bd b-info">${esc(o.major)}</span>${isOpen(o)?'<span class="bd b-Accepted">Open</span>':'<span class="bd b-Closed">Closed</span>'}</div>
+ ${o.rating?`<p class="sub">★ ${o.rating.toFixed(1)} average rating from previous trainees</p>`:''}</div>
+ <div class="card"><h3>Description</h3><p class="sub" style="font-size:14.5px;color:var(--ink)">${esc(o.desc)}</p></div>
+ <div class="card"><h3>Requirements</h3><div class="scroll"><table class="tbl stack"><thead><tr><th>Requirement</th><th>Type</th><th>Your status</th></tr></thead><tbody>
+ ${(m?m.items:match({major:1,gpa:0,skills:[1],courses:[]},o).items).map(i=>`<tr><td>${esc(i.label)}</td><td>${i.pri==='required'?'Required':'Preferred'}</td><td>${m?(i.met?`<span class="bd b-Accepted">✓ Met${u.certs.some(c=>c.s===i.key&&c.st==='Verified')?' · Verified':''}</span>`:'<span class="bd b-Rejected">Not met</span>'):'–'}</td></tr>`).join('')}</tbody></table></div></div></div>
+ <div class="col"><div class="card" style="text-align:center"><h3>Your match</h3>${m?`${ring(m,130)}<div style="margin:10px 0 6px"><span class="bd b-${m.ready}">Readiness: ${RL[m.ready]}</span></div><p style="margin:6px 0 2px"><b>${m.metN} of ${m.items.length} requirements met</b></p><p class="sub" style="margin:0 0 16px">${prefMiss.length?'Missing (preferred): '+esc(prefMiss.join(', ')):m.unmet.length?'A required item is missing':'You meet all requirements'}</p>`:`<p class="note" style="text-align:left">Complete your profile to see your match.</p><button class="btn w" data-act="go" data-v="profile" style="margin-bottom:10px">Complete profile</button>`}
+ <div class="col" style="gap:10px">${applied?`<button class="btn w" disabled style="opacity:.7">Applied · ${esc(applied.status)}</button>`:`<button class="btn w" data-act="apply" data-id="${o.id}">Apply now</button>`}
+ <button class="btn o w" data-act="save" data-id="${o.id}">${sv?'Saved ✓':'Save opportunity'}</button>
+ ${m?`<button class="btn o w" data-act="plan" data-id="${o.id}">View missing skills</button>`:''}</div>
+ <p class="note" style="text-align:left;margin-top:16px">Match percentage and readiness are for guidance only and do not guarantee acceptance.</p></div></div></div></div>`;
+}
+function planItems(u,o){
+ const m=match(u,o);if(!m)return null;
+ const done=(S.done[u.id]||[]).filter(k=>k.startsWith(o.id+'|')).map(k=>k.slice(o.id.length+1));
+ const rows=m.items.filter(i=>!i.met||done.includes(i.key)).map(i=>({...i,done:i.met,course:LC.find(c=>c.cov.includes(i.key))}));
+ rows.sort((a,b)=>(a.done-b.done)||((a.pri==='required'?0:1)-(b.pri==='required'?0:1)));
+ return {m,rows};
+}
+function vPlan(u){
+ if(!complete(u))return `<div class="wrap"><div class="ph"><div><h1>Development plan</h1></div></div><div class="card empty"><p>Complete your profile to see your gap analysis and plan.</p><button class="btn" data-act="go" data-v="profile">Complete profile</button></div></div>`;
+ const pub=S.opps.filter(o=>o.status==='published');
+ const oid=P.id&&opp(P.id)?P.id:(pub.find(o=>o.id==='o2')||pub[0]).id,o=opp(oid),{m,rows}=planItems(u,o);
+ const wc=rows.filter(r=>r.course),dn=wc.filter(r=>r.done).length,pr=wc.length?Math.round(dn/wc.length*100):100;
+ return `<div class="wrap"><div class="ph"><div><h1>Development plan</h1><p class="sub">What you are missing for an opportunity, and a course for each item.</p></div>
+ <label class="f" style="margin:0;min-width:280px"><span>Opportunity</span><select class="in" data-chg="planopp">${opts(pub.map(x=>[x.id,x.title+' – '+x.org]),oid)}</select></label></div>
+ <div class="g2" style="grid-template-columns:320px minmax(0,1fr)"><div class="col">
+ <div class="card"><h3>Missing items</h3>${rows.length?rows.map(r=>`<div class="row" style="justify-content:space-between;padding:9px 0;border-bottom:1px solid #F0EDE6;flex-wrap:nowrap"><span>${esc(r.kind==='gpa'?`${r.label.replace(' or higher','')} (yours ${Number(u.gpa).toFixed(2)})`:r.key)}</span><span class="bd b-${r.done?'Done':r.pri==='required'?'Required':'Preferred'}">${r.done?'✓ Done':r.pri==='required'?'Required':'Preferred'}</span></div>`).join(''):'<p class="sub">You meet all requirements for this opportunity.</p>'}</div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Readiness</h3>${rb(m)}</div><p class="sub">${m.ready==='not'&&m.unmet.some(i=>i.pri==='required')?'A required item is not met, so you are Not Ready for this opportunity yet.':m.ready==='ready'?'You are ready to apply.':'You are close. Preferred items will raise your match.'} Current match: <b>${m.pct}%</b>.</p><button class="btn o w" style="margin-top:12px" data-act="open" data-id="${o.id}">View opportunity</button></div></div>
+ <div class="col"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h3 style="margin:0">Plan progress</h3><span class="sub" style="margin:0">${dn} of ${wc.length} completed · ${pr}%</span></div><div class="bar"><i style="width:${pr}%"></i></div></div>
+ ${rows.filter(r=>r.course).map(r=>`<div class="card row" style="justify-content:space-between"><div><div class="meta">${r.kind==='course'?'Course':'Skill'}: ${esc(r.key)}</div><h3 style="margin:2px 0">${esc(r.course.n)}</h3><div class="meta">${esc(r.course.p)} · ${esc(r.course.d)} · ${esc(r.course.c)}</div></div>
+ <div class="row"><a class="btn o sm" href="${r.course.u}" target="_blank" rel="noopener">Open course ↗</a>${r.done?'<span class="bd b-Done">✓ Completed</span>':`<button class="btn o sm" data-act="done" data-o="${o.id}" data-k="${esc(r.key)}" data-kind="${r.kind}">Mark as completed</button>`}</div></div>`).join('')}
+ ${rows.filter(r=>!r.course&&!r.done).map(r=>`<div class="info">${esc(r.kind==='gpa'?r.label.replace(' or higher','')+':':r.key+':')} No courses available for this item yet. Talk to your academic advisor.</div>`).join('')}
+ ${!rows.length?'<div class="card empty">You meet all requirements for this opportunity.</div>':''}</div></div></div>`;
+}
+function vProfile(u){
+ const d=P.d||(P.d=JSON.parse(JSON.stringify({major:u.major,level:u.level,gpa:u.gpa,skills:u.skills,courses:u.courses,exp:u.exp,certs:u.certs,visible:u.visible}))),e=P.err||{};
+ const pp=profPct({...u,...d});
+ return `<div class="wrap"><div class="ph"><div><h1>My Profile</h1><p class="sub">Your profile is used to calculate your match for every opportunity.</p></div><div style="min-width:220px"><div class="row" style="justify-content:space-between;font-size:13px"><span class="sub" style="margin:0">Profile completion</span><b>${pp}%</b></div><div class="bar" style="margin-top:6px"><i style="width:${pp}%"></i></div></div></div>
+ ${Object.keys(e).length?'<div class="note" style="margin-bottom:16px;background:var(--redbg);border-color:#F0B8B8;color:var(--red)">Please fill in the highlighted required fields.</div>':''}
+ <div class="g2"><div class="col">
+ <div class="card"><h3>Academic information</h3><div class="g3">
+ <label class="f"><span>Major *</span><select class="in${e.major?' bad':''}" data-chg="pf" data-k="major">${opts(MJ,d.major,'Choose major')}</select></label>
+ <label class="f"><span>Academic level *</span><select class="in${e.level?' bad':''}" data-chg="pf" data-k="level">${opts(Array.from({length:10},(_,i)=>[i+1,'Level '+(i+1)]),d.level,'Choose level')}</select></label>
+ <label class="f"><span>GPA (out of 5.00) *</span><input class="in${e.gpa?' bad':''}" data-chg="pf" data-k="gpa" inputmode="decimal" value="${esc(d.gpa)}" placeholder="e.g. 3.80">${e.gpa?`<div class="emsg">${esc(e.gpa)}</div>`:''}</label></div></div>
+ <div class="card"><h3>Skills *</h3><div class="tags">${d.skills.map(s=>`<span class="tag${d.certs.some(c=>c.s===s&&c.st==='Verified')?' v':''}">${d.certs.some(c=>c.s===s&&c.st==='Verified')?'✓ ':''}${esc(s)}<button data-act="rmtag" data-k="skills" data-v="${esc(s)}" aria-label="Remove ${esc(s)}">×</button></span>`).join('')||'<span class="sub">No skills yet.</span>'}</div>
+ <label class="f" style="margin:0"><span>Add a skill</span><select class="in${e.skills?' bad':''}" data-chg="addtag" data-k="skills">${opts(SK.filter(s=>!d.skills.includes(s)),'','Search the skills list')}</select>${e.skills?`<div class="emsg">${esc(e.skills)}</div>`:''}</label></div>
+ <div class="card"><h3>Completed courses</h3><div class="tags">${d.courses.map(s=>`<span class="tag">${esc(s)}<button data-act="rmtag" data-k="courses" data-v="${esc(s)}" aria-label="Remove ${esc(s)}">×</button></span>`).join('')||'<span class="sub">No courses yet.</span>'}</div>
+ <label class="f" style="margin:0"><span>Add a course</span><select class="in" data-chg="addtag" data-k="courses">${opts(AC.filter(s=>!d.courses.includes(s)),'','Search the courses list')}</select></label></div>
+ <div class="card"><h3>Experience</h3>${d.exp.map((x,i)=>`<div class="row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid #F0EDE6"><div><b>${esc(x.t)}</b><div class="meta">${esc(x.k)} · ${esc(x.d)}</div></div><button class="lnk red" data-act="rmexp" data-i="${i}">Remove</button></div>`).join('')}
+ <form data-form="exp" class="row" style="margin-top:14px;align-items:flex-end"><label class="f" style="margin:0;flex:2 1 220px"><span>Title</span><input class="in" name="t" placeholder="e.g. Hackathon project"></label><label class="f" style="margin:0;flex:1 1 140px"><span>Type</span><select class="in" name="k">${opts(['Project','Volunteering','Training'])}</select></label><label class="f" style="margin:0;flex:1 1 140px"><span>Period</span><input class="in" name="d" placeholder="e.g. Spring 2026"></label><button class="btn o">Add experience</button></form></div>
+ <div class="row" style="justify-content:flex-end"><button class="btn o" data-act="pcancel">Cancel</button><button class="btn" data-act="psave">Save profile</button></div></div>
+ <div class="col"><div class="card"><h3>Certificates</h3>${d.certs.map((c,i)=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #F0EDE6;flex-wrap:nowrap"><div><b style="font-size:13.5px;word-break:break-all">${esc(c.n)}</b><div class="meta">Linked to ${esc(c.s)}</div></div><div style="text-align:right">${sb(c.st==='Verified'?'Verified':'Pending')}<br><button class="lnk red" data-act="rmcert" data-i="${i}">Delete</button></div></div>`).join('')||'<p class="sub">No certificates yet.</p>'}
+ <label class="f" style="margin:14px 0 8px"><span>Link to skill</span><select class="in" id="certSkill">${opts(d.skills)}</select></label>
+ <label class="btn o w" style="position:relative">Upload certificate<input type="file" accept=".pdf,.jpg,.jpeg,.png" data-chg="cert" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label><p class="meta" style="margin-top:8px">PDF, JPG or PNG up to 5 MB. Reviewed by your advisor or an administrator.</p></div>
+ <div class="card"><h3>Privacy</h3><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>Companies can view my profile</span><span class="sw"><input type="checkbox" data-chg="pf" data-k="visible" ${d.visible?'checked':''} aria-label="Companies can view my profile"><i></i></span></div></div></div></div></div>`;
+}
+function vApps(u){
+ const fs=P.fs||'';
+ const mine=S.apps.filter(a=>a.stu===u.id&&(!fs||a.status===fs));
+ const sel=S.apps.find(a=>a.id===P.sel)||mine.find(a=>a.iv)||mine[0];
+ const ivApp=S.apps.find(a=>a.stu===u.id&&a.status==='Interview Scheduled'&&a.iv);
+ return `<div class="wrap"><div class="ph"><div><h1>My applications</h1><p class="sub">Follow every application and its status.</p></div><label class="f" style="margin:0;min-width:200px"><span>Status</span><select class="in" data-chg="afs">${opts(STS,fs,'All statuses')}</select></label></div>
+ <div class="card" style="padding:8px;margin-bottom:20px"><div class="scroll"><table class="tbl stack"><thead><tr><th>Opportunity</th><th>Organization</th><th>Applied on</th><th>Status</th><th></th></tr></thead><tbody>
+ ${mine.map(a=>{const o=opp(a.opp);return `<tr class="${sel&&sel.id===a.id?'sel':''}"><td><b>${esc(o.title)}</b></td><td>${esc(o.org)}</td><td>${esc(a.hist[0].at.slice(0,10))}</td><td>${sb(a.status)}</td><td><div class="row" style="flex-wrap:nowrap"><button class="lnk" data-act="hist" data-id="${a.id}">View history</button>${['Submitted','Under Review','Interview Scheduled'].includes(a.status)?`<button class="lnk red" data-act="withdraw" data-id="${a.id}">Withdraw</button>`:''}</div></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">No applications with this status.</td></tr>'}</tbody></table></div></div>
+ <div class="g2">${sel?`<div class="card"><h3>Status history – ${esc(opp(sel.opp).title)}</h3><div class="tl">${sel.hist.map(h=>`<div><b>${esc(h.s)}</b><div class="meta">${esc(h.at)}</div></div>`).join('')}</div></div>`:'<div></div>'}
+ ${ivApp?`<div class="card"><h3>Interview</h3><b>${fdt(ivApp.iv.when)}</b><p class="sub" style="margin:4px 0 14px">${esc(ivApp.iv.type)} · ${esc(ivApp.iv.where)}<br>${esc(opp(ivApp.opp).title)}</p>${ivApp.iv.resp==='pending'?`<div class="row"><button class="btn" data-act="ivr" data-id="${ivApp.id}" data-r="confirmed">Confirm</button><button class="btn o" data-act="ivr" data-id="${ivApp.id}" data-r="change_requested">Reschedule</button></div>`:`<span class="bd b-${ivApp.iv.resp==='confirmed'?'Accepted':'Under'}">${ivApp.iv.resp==='confirmed'?'Confirmed':'New time requested'}</span>`}</div>`:''}</div></div>`;
+}
+const cvText=u=>`${u.name}\n${u.email} · ${u.phone}\n\nEDUCATION\nB.Sc. ${u.major}, Imam Abdulrahman bin Faisal University · Level ${u.level} · GPA ${Number(u.gpa).toFixed(2)} / 5.00\n\nSUMMARY\n${u.summary}\n\nSKILLS\n${u.skills.join(' · ')}\n\nCOMPLETED COURSES\n${u.courses.join(' · ')}\n\nEXPERIENCE\n${u.exp.map(x=>`${x.t} (${x.k}, ${x.d})`).join('\n')}`;
+const cvPrev=u=>`<div class="cvp ${esc(u.tpl)}" id="cvp"><h2>${esc(u.name)}</h2><div class="meta">${esc(u.email)} · ${esc(u.phone)}</div>
+ <div class="sec">EDUCATION</div><div>B.Sc. ${esc(u.major)}, Imam Abdulrahman bin Faisal University · Level ${esc(u.level)} · GPA ${Number(u.gpa).toFixed(2)} / 5.00</div>
+ ${u.summary?`<div class="sec">SUMMARY</div><div>${esc(u.summary)}</div>`:''}
+ <div class="sec">SKILLS</div><div>${esc(u.skills.join(' · '))}</div><div class="sec">COMPLETED COURSES</div><div>${esc(u.courses.join(' · '))}</div>
+ ${u.exp.length?`<div class="sec">EXPERIENCE</div>${u.exp.map(x=>`<div>${esc(x.t)} <span class="meta">(${esc(x.k)}, ${esc(x.d)})</span></div>`).join('')}`:''}</div>`;
+function vCV(u){
+ if(!complete(u)||!u.level)return `<div class="wrap"><div class="ph"><div><h1>My CV</h1></div></div><div class="card empty"><p>Complete your profile to generate your CV.</p><button class="btn" data-act="go" data-v="profile">Complete profile</button></div></div>`;
+ return `<div class="wrap"><div class="ph"><div><h1>My CV</h1><p class="sub">Created from your profile. It updates when you edit your profile.</p></div><label class="f" style="margin:0;min-width:180px"><span>Template</span><select class="in" data-chg="tpl">${opts(['Classic','Modern'],u.tpl)}</select></label></div>
+ <div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)"><div class="col"><div class="card"><h3>Personal information</h3>
+ <label class="f"><span>Full name</span><input class="in" data-live="name" value="${esc(u.name)}"></label><div class="g3" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><label class="f"><span>Email</span><input class="in" value="${esc(u.email)}" disabled></label><label class="f"><span>Phone</span><input class="in" data-live="phone" value="${esc(u.phone)}"></label></div>
+ <label class="f" style="margin:0"><span>Summary</span><textarea class="in" data-live="summary">${esc(u.summary)}</textarea></label></div>
+ <div class="row"><button class="btn o" data-act="cvsave">Save changes</button><button class="btn" data-act="cvcopy">Copy CV text</button></div><div class="info">You can attach this CV when you apply for an opportunity. PDF download runs on the server in the full Flask version.</div></div>
+ <div class="card" style="background:#EEECE6">${cvPrev(u)}</div></div></div>`;
+}
+function vNotifs(u){
+ const mine=S.notifs.filter(n=>n.to===u.id),show=P.show||'all',list=show==='unread'?mine.filter(n=>!n.read):mine,un=mine.filter(n=>!n.read).length;
+ return `<div class="wrap"><div class="ph"><div><h1>Notifications</h1><p class="sub">Updates about your applications, matches and account.</p></div><label class="f" style="margin:0;min-width:200px"><span>Show</span><select class="in" data-chg="nshow">${opts([['all','All notifications'],['unread','Unread only']],show)}</select></label></div>
+ <div class="g2"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${un} unread</b><button class="lnk" data-act="readall">Mark all as read</button></div>
+ ${list.map(n=>`<button class="ni ${n.read?'':'un'}" data-act="nopen" data-id="${n.id}"><span class="dot ${n.read?'r':''}"></span><span><b>${esc(n.title)}</b><br><span class="sub" style="margin:0;display:block;color:var(--ink)">${esc(n.msg)}</span><span class="meta">${esc(n.at)}</span></span></button>`).join('')||'<p class="empty">No notifications.</p>'}</div>
+ ${u.role==='student'?`<div class="card"><h3>Preferences</h3>${[['Application status updates','Always on',null],['Account notifications','Always on',null],['New matching opportunities','',`nMatch`],['Deadline reminders','',`nDead`]].map(([l,s,k])=>`<div class="row" style="justify-content:space-between;padding:8px 0;flex-wrap:nowrap"><span>${l}${s?`<br><span class="meta">${s}</span>`:''}</span><span class="sw"><input type="checkbox" ${k?`data-chg="npref" data-k="${k}"`:'disabled'} ${!k||u[k]!==false?'checked':''} aria-label="${l}"><i></i></span></div>`).join('')}<p class="meta">Emails never include your GPA or other sensitive information.</p></div>`:''}</div></div>`;
+}
+
+/* ---------- company views ---------- */
+function vCOpps(u){
+ const mine=S.opps.filter(o=>o.owner===u.id);
+ const st=o=>o.status==='pending'?'Pending approval':o.status==='rejected'?'Rejected':isOpen(o)?'Published':'Closed';
+ return `<div class="wrap"><div class="ph"><div><h1>My opportunities</h1><p class="sub">Opportunities are published after an administrator reviews them.</p></div><div class="row"><span class="bd b-Accepted">✓ Verified company</span><button class="btn" data-act="go" data-v="cPost">Post opportunity</button></div></div>
+ <div class="card" style="padding:8px"><div class="scroll"><table class="tbl stack"><thead><tr><th>Opportunity</th><th>Status</th><th>Applicants</th><th>Deadline</th><th></th></tr></thead><tbody>
+ ${mine.map(o=>`<tr><td><b>${esc(o.title)}</b><div class="meta">${esc(o.type)} · ${esc(o.city)}</div></td><td>${sb(st(o))}${o.status==='rejected'&&o.reason?`<div class="meta">${esc(o.reason)}</div>`:''}</td><td>${S.apps.filter(a=>a.opp===o.id).length}</td><td>${fd(o.deadline)}</td><td><div class="row" style="flex-wrap:nowrap"><button class="lnk" data-act="capps" data-id="${o.id}">Applicants</button>${isOpen(o)?`<button class="lnk red" data-act="closeopp" data-id="${o.id}">Close</button>`:''}</div></td></tr>`).join('')||'<tr><td colspan="5" class="empty">No opportunities yet.</td></tr>'}</tbody></table></div></div></div>`;
+}
+function vCPost(u){
+ const d=P.d||(P.d={title:'',type:'',major:'',city:'',dur:'',deadline:'',desc:'',minGpa:'',req:[],pref:[],rc:[]}),e=P.err||{};
+ const fe=k=>e[k]?`<div class="emsg">${esc(e[k])}</div>`:'';
+ const tagbox=(k,arr,l,src)=>`<label class="f"><span>${l}</span><div class="tags" style="margin-bottom:8px">${d[k].map(s=>`<span class="tag">${esc(s)}<button data-act="rmpt" data-k="${k}" data-v="${esc(s)}" aria-label="Remove ${esc(s)}">×</button></span>`).join('')}</div><select class="in${e[k]?' bad':''}" data-chg="addpt" data-k="${k}">${opts(src.filter(s=>!d.req.includes(s)&&!d.pref.includes(s)&&!d.rc.includes(s)),'','Add an item')}</select>${fe(k)}</label>`;
+ const inp=(k,l,t='text',ph='')=>`<label class="f"><span>${l} *</span><input class="in${e[k]?' bad':''}" data-chg="post" data-k="${k}" type="${t}" value="${esc(d[k])}" placeholder="${ph}">${fe(k)}</label>`;
+ const sel=(k,l,arr)=>`<label class="f"><span>${l} *</span><select class="in${e[k]?' bad':''}" data-chg="post" data-k="${k}">${opts(arr,d[k],'Choose')}</select>${fe(k)}</label>`;
+ return `<div class="wrap"><div class="ph"><div><h1>Post a training opportunity</h1><p class="sub">It is published after an administrator reviews it.</p></div><span class="bd b-Accepted">✓ Verified company</span></div>
+ ${Object.keys(e).length?'<div class="note" style="margin-bottom:16px;background:var(--redbg);border-color:#F0B8B8;color:var(--red)">Please fill in all required fields and choose a deadline in the future.</div>':''}
+ <div class="g2"><div class="card"><h3>Opportunity details</h3>${inp('title','Title','text','e.g. Software Engineering Co-op')}
+ <label class="f"><span>Organization name *</span><input class="in" value="${esc(u.org)}" disabled></label>
+ <div class="g3" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">${sel('type','Training type',['Summer','Cooperative'])}${sel('major','Major',MJ)}</div>
+ <div class="g3">${inp('city','Location','text','e.g. Jubail')}${sel('dur','Duration',DUR)}${inp('deadline','Application deadline','date')}</div>
+ <label class="f" style="margin:0"><span>Description *</span><textarea class="in${e.desc?' bad':''}" data-chg="post" data-k="desc" placeholder="What will the trainee do?">${esc(d.desc)}</textarea>${fe('desc')}</label></div>
+ <div class="card"><h3>Matching requirements</h3><p class="sub" style="margin:-6px 0 14px">Students are matched against these. Choose items from the common lists.</p>
+ <label class="f"><span>Minimum GPA (out of 5.00)</span><input class="in${e.minGpa?' bad':''}" data-chg="post" data-k="minGpa" inputmode="decimal" value="${esc(d.minGpa)}" placeholder="e.g. 3.50">${fe('minGpa')}</label>
+ ${tagbox('req',d.req,'Required skills *',SK)}${tagbox('pref',d.pref,'Preferred skills',SK)}${tagbox('rc',d.rc,'Required courses',AC)}</div></div>
+ <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn o" data-act="go" data-v="cOpps">Cancel</button><button class="btn" data-act="postsub">Submit for approval</button></div></div>`;
+}
+function vCApps(u){
+ const mine=S.opps.filter(o=>o.owner===u.id&&o.status!=='pending');
+ if(!mine.length)return '<div class="wrap"><div class="card empty">No published opportunities yet.</div></div>';
+ const oid=P.id&&mine.some(o=>o.id===P.id)?P.id:mine[0].id,o=opp(oid),srt=P.sort||'match',fs=P.fs||'';
+ let rows=S.apps.filter(a=>a.opp===oid&&a.status!=='Withdrawn'&&(!fs||a.status===fs)).map(a=>({a,s:user(a.stu),m:match(user(a.stu),o)}));
+ rows.sort((x,y)=>srt==='gpa'?y.s.gpa-x.s.gpa:(y.m?y.m.pct:0)-(x.m?x.m.pct:0));
+ const sel=rows.find(r=>r.a.id===P.sel)||rows[0];
+ const bar=m=>`<div class="row" style="flex-wrap:nowrap;gap:8px"><b style="width:38px">${m?m.pct+'%':'–'}</b><div class="bar" style="width:60px"><i style="width:${m?m.pct:0}%;background:${m?rcol(m.pct):'#ccc'}"></i></div></div>`;
+ return `<div class="wrap"><div class="ph"><div><h1>Applicants</h1><p class="sub">Ranked by how well each student matches your requirements.</p></div><label class="f" style="margin:0;min-width:260px"><span>Opportunity</span><select class="in" data-chg="capp">${opts(mine.map(x=>[x.id,x.title]),oid)}</select></label></div>
+ <div class="row" style="margin-bottom:16px"><label class="f" style="margin:0;min-width:200px"><span>Sort by</span><select class="in" data-chg="csort">${opts([['match','Match % (high to low)'],['gpa','GPA (high to low)']],srt)}</select></label><label class="f" style="margin:0;min-width:200px"><span>Status</span><select class="in" data-chg="cfs">${opts(STS.slice(0,5),fs,'All statuses')}</select></label></div>
+ <div class="g2"><div class="card" style="padding:8px"><div class="scroll"><table class="tbl stack"><thead><tr><th>Applicant</th><th>Major</th><th>GPA</th><th>Match</th><th>Status</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr class="click ${sel&&sel.a.id===r.a.id?'sel':''}" data-act="selapp" data-id="${r.a.id}"><td><b>${esc(r.s.name)}</b></td><td>${r.s.major==='Computer Science'?'CS':r.s.major==='Information Systems'?'IS':esc(r.s.major)}</td><td>${Number(r.s.gpa).toFixed(2)}</td><td>${bar(r.m)}</td><td>${sb(r.a.status)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No applicants yet.</td></tr>'}</tbody></table></div></div>
+ ${sel?`<div class="col"><div class="card"><div class="mr" style="margin-bottom:12px">${ring(sel.m)}<div><b>${esc(sel.s.name)}</b><div class="meta">${esc(sel.s.major)} · Level ${esc(sel.s.level)}${sel.s.visible?' · GPA '+Number(sel.s.gpa).toFixed(2):''}</div>${rb(sel.m)}</div></div>
+ ${sel.s.visible?`<div class="meta" style="font-weight:600;margin-bottom:6px">Skills</div><div class="tags">${sel.s.skills.map(s=>`<span class="tag${sel.s.certs.some(c=>c.s===s&&c.st==='Verified')?' v':''}" style="padding-right:12px">${sel.s.certs.some(c=>c.s===s&&c.st==='Verified')?'✓ ':''}${esc(s)}</span>`).join('')}</div><div class="meta" style="font-weight:600;margin-bottom:6px">Completed courses</div><div class="tags">${sel.s.courses.map(s=>`<span class="tag" style="padding-right:12px">${esc(s)}</span>`).join('')}</div>${sel.s.exp.length?`<div class="meta" style="font-weight:600;margin-bottom:4px">Experience</div><p class="sub" style="margin:0 0 12px">${esc(sel.s.exp.map(x=>x.t).join('; '))}</p>`:''}<button class="btn o w" data-act="ccv" data-id="${sel.s.id}">Copy CV text</button>`:'<p class="note">This student hid her full profile from companies in her privacy settings. Only her match result is shown.</p>'}</div>
+ <div class="card"><h3>Decision</h3><label class="f"><span>Application status</span><select class="in" id="dec">${opts(['Under Review','Accepted','Rejected'],['Under Review','Accepted','Rejected'].includes(sel.a.status)?sel.a.status:'Under Review')}</select></label>
+ <div class="row"><button class="btn" data-act="savedec" data-id="${sel.a.id}">Save status</button><button class="btn o" data-act="ivform" data-id="${sel.a.id}">Interview</button></div></div></div>`:''}</div></div>`;
+}
+
+/* ---------- admin views ---------- */
+function vADash(u){
+ const pend=[...S.opps.filter(o=>o.status==='pending').map(o=>({k:'opp',id:o.id,name:o.title,type:'Opportunity',at:o.created})),...S.users.filter(x=>x.role==='company'&&!x.verified).map(x=>({k:'co',id:x.id,name:x.org,type:'Company',at:x.at||'10/11/2026'}))];
+ const tf=P.tf||'';
+ const pub=S.opps.filter(o=>o.status==='published'&&(!tf||o.type===tf));
+ const studs=S.users.filter(x=>x.role==='student');
+ const mj=P.mj||'Computer Science',miss={};let pairs=0;
+ studs.filter(s=>s.major===mj&&complete(s)).forEach(s=>pub.forEach(o=>{pairs++;match(s,o).unmet.filter(i=>i.crit==='skills').forEach(i=>miss[i.key]=(miss[i.key]||0)+1)}));
+ const top=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const stat=(l,v)=>`<div class="card"><div class="meta">${l}</div><div class="stat">${v}</div></div>`;
+ return `<div class="wrap"><div class="ph"><div><h1>Dashboard</h1><p class="sub">Platform activity and items waiting for your review.</p></div><label class="f" style="margin:0;min-width:180px"><span>Training type</span><select class="in" data-chg="atf">${opts(['Summer','Cooperative'],tf,'All types')}</select></label></div>
+ <div class="g3" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px">${stat('Registered students',studs.length)}${stat('Approved institutions',S.users.filter(x=>x.role==='company'&&x.verified).length+new Set(S.opps.filter(o=>o.owner==='other').map(o=>o.org)).size)}${stat('Published opportunities',pub.length)}${stat('Applications submitted',S.apps.filter(a=>!tf||opp(a.opp).type===tf).length)}</div>
+ <div class="g2" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><div class="card" style="padding:8px"><h3 style="padding:14px 14px 0">Waiting for review</h3><div class="scroll"><table class="tbl stack"><thead><tr><th>Item</th><th>Type</th><th>Submitted</th><th></th></tr></thead><tbody>
+ ${pend.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td><span class="bd b-info">${p.type}</span></td><td>${esc(p.at.slice(0,10))}</td><td><button class="lnk" data-act="review" data-k="${p.k}" data-id="${p.id}">Review →</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">Nothing waiting for review.</td></tr>'}</tbody></table></div></div>
+ <div class="card"><h3>Most missing skills</h3><label class="f"><span>Major</span><select class="in" data-chg="amj">${opts(MJ,mj)}</select></label>
+ ${top.length?top.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><div class="bar"><i style="width:${Math.round(v/pairs*100)}%"></i></div><b>${Math.round(v/pairs*100)}%</b></div>`).join(''):'<p class="sub">No data available for the selected filters.</p>'}
+ <p class="meta">Share of student–opportunity pairs where the skill is missing. Individual GPAs are never shown.</p></div></div></div>`;
+}
+function vAAudit(){
+ return `<div class="wrap"><div class="ph"><div><h1>Audit log</h1><p class="sub">Every administrative action is recorded and cannot be edited.</p></div></div>
+ <div class="card" style="padding:8px"><div class="scroll"><table class="tbl stack"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>${S.audit.map(a=>`<tr><td>${esc(a.at)}</td><td>${esc(a.who)}</td><td><b>${esc(a.act)}</b></td><td>${esc(a.tgt)}</td><td>${esc(a.det)}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+}
+
+const VIEWS={dash:[['student'],vDash],opps:[['student'],vOpps],opp:[['student'],vOpp],plan:[['student'],vPlan],profile:[['student'],vProfile],apps:[['student'],vApps],cv:[['student'],vCV],notifs:[['student','company','admin'],vNotifs],cOpps:[['company'],vCOpps],cPost:[['company'],vCPost],cApps:[['company'],vCApps],aDash:[['admin'],vADash],aAudit:[['admin'],vAAudit]};
+
+/* ---------- actions ---------- */
+const A={
+ go:d=>go(d.v),
+ open:d=>go('opp',{id:d.id}),
+ plan:d=>go('plan',{id:d.id}),
+ fill:d=>{P={email:d.e};render();$('input[name=pw]').value=d.p;$('input[name=email]').value=d.e},
+ forgot:()=>{const e=($('input[name=email]')||{}).value;if(e)S.fails[e.trim().toLowerCase()]=0;save();toast('A password reset link has been sent to your email.','ok')},
+ logout:()=>{S.session=null;save();go('login')},
+ reset:()=>modal(`<h2>Reset demo data?</h2><p class="sub">All changes in this browser go back to the original sample data.</p><div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn o" data-act="close">Cancel</button><button class="btn" data-act="doreset">Reset</button></div>`),
+ doreset:()=>{const s=S.session;S=seed();S.session=s&&user(s)?s:null;save();go(me()?ROLE_HOME[me().role]:'login');toast('Demo data was reset.','ok')},
+ close,ovclose:(d,t,e)=>{if(e.target===t)close()},
+ help:()=>modal(`<h2>How is the match percentage calculated?</h2><p class="sub">Matchly compares your profile with each requirement of an opportunity.</p>
+ <div class="info" style="margin:12px 0;font-weight:600">Match % = sum of weights of met items ÷ sum of weights of all items × 100</div>
+ <p style="font-size:14px">Weights: Major 20 · GPA 20 · Skills 40 · Courses 20, shared between the items of each kind. A <b>Required</b> item counts double a Preferred one.</p>
+ <p style="font-size:14px"><b>Ready</b>: 80% or more · <b>Almost Ready</b>: 50–79% · <b>Not Ready</b>: below 50%, or any Required item missing.</p>
+ <p class="note">Results are for guidance only and do not guarantee acceptance. Values are the SDS starting settings, which an administrator can change.</p><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="close">Got it</button></div>`),
+ activate:d=>{const u=user(d.id);u.active=true;S.session=u.id;notify(u.id,'Welcome to Matchly','Complete your profile to see your matches.','profile');save();go('profile');toast('Your account is active. Complete your profile to see your match.','ok')},
+ save:d=>{const u=me(),l=S.saved[u.id]||(S.saved[u.id]=[]),i=l.indexOf(d.id);if(i>=0){l.splice(i,1);toast('Removed from your saved list.')}else{l.push(d.id);toast('Saved to your list.','ok')}save();render()},
+ clearf:()=>{P.f=null;P.pg=1;render()},
+ pg:d=>{P.pg=Number(d.p);render();window.scrollTo(0,0)},
+ apply:d=>{
+  const u=me(),o=opp(d.id),m=match(u,o);
+  if(!isOpen(o))return toast('This opportunity is closed and no longer accepts applications.','err');
+  if(S.apps.some(a=>a.opp===o.id&&a.stu===u.id&&a.status!=='Withdrawn'))return toast('You have already applied for this opportunity.','err');
+  if(!m||!u.level)return toast('Complete your profile before applying. Missing information is highlighted on your profile.','err');
+  modal(`<h2>Apply for ${esc(o.title)}</h2><p class="sub">${esc(o.org)} · ${esc(o.city)}</p><div class="mr" style="margin:16px 0">${ring(m)}<div>${rb(m)}<div class="meta" style="margin-top:4px">${m.metN} of ${m.items.length} requirements met</div></div></div>
+  ${m.unmet.length?`<div class="note" style="margin-bottom:12px">Missing: ${esc(m.unmet.map(i=>i.key).join(', '))}. You can still apply.</div>`:''}
+  <p style="font-size:14px">Your major, GPA, skills, courses and experience are added from your profile.</p><div class="info">Attached: My CV (${esc(u.tpl)} template, generated from your profile)</div>
+  <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn o" data-act="close">Cancel</button><button class="btn" data-act="doapply" data-id="${o.id}">Submit application</button></div>`)},
+ doapply:d=>{const u=me(),o=opp(d.id);S.apps.unshift({id:id('a'),opp:o.id,stu:u.id,status:'Submitted',hist:[{s:'Submitted',at:stamp()}]});notify(o.owner,'New application',`${u.name} applied for ${o.title}.`,'cApps');save();close();render();toast('Your application was submitted.','ok')},
+ done:d=>{const u=me();(d.kind==='course'?u.courses:u.skills).includes(d.k)||(d.kind==='course'?u.courses:u.skills).push(d.k);(S.done[u.id]||(S.done[u.id]=[])).push(d.o+'|'+d.k);save();render();toast(`Marked as completed. ${d.k} was added to your profile and your match was updated.`,'ok')},
+ rmtag:d=>{P.d[d.k]=P.d[d.k].filter(x=>x!==d.v);render()},
+ rmexp:d=>{P.d.exp.splice(Number(d.i),1);render()},
+ rmcert:d=>{P.d.certs.splice(Number(d.i),1);render()},
+ pcancel:()=>{P={};render();toast('Changes discarded.')},
+ psave:()=>{
+  const d=P.d,e={},g=String(d.gpa).trim();
+  if(!d.major)e.major=1;if(!d.level)e.level=1;
+  if(g===''||isNaN(Number(g))||Number(g)<0||Number(g)>5)e.gpa='GPA must be between 0 and 5.00.';
+  if(!d.skills.length)e.skills='Add at least one skill.';
+  if(Object.keys(e).length){P.err=e;render();window.scrollTo(0,0);return}
+  Object.assign(me(),{...d,gpa:Number(g),level:Number(d.level)});P={};save();render();toast('Your profile was saved. Match results were updated.','ok')},
+ hist:d=>{P.sel=d.id;render()},
+ withdraw:d=>modal(`<h2>Withdraw application?</h2><p class="sub">Are you sure you want to withdraw this application?</p><div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn o" data-act="close">Cancel</button><button class="btn" style="background:var(--red);border-color:var(--red)" data-act="dowd" data-id="${d.id}">Withdraw</button></div>`),
+ dowd:d=>{const a=S.apps.find(x=>x.id===d.id);a.status='Withdrawn';a.hist.push({s:'Withdrawn',at:stamp()});notify(opp(a.opp).owner,'Application withdrawn',`${me().name} withdrew from ${opp(a.opp).title}.`,'cApps');save();close();render();toast('Your application was withdrawn.')},
+ ivr:d=>{const a=S.apps.find(x=>x.id===d.id);a.iv.resp=d.r;notify(opp(a.opp).owner,d.r==='confirmed'?'Interview confirmed':'New interview time requested',`${me().name} ${d.r==='confirmed'?'confirmed':'asked for another time for'} the interview for ${opp(a.opp).title}.`,'cApps');save();render();toast(d.r==='confirmed'?'Interview confirmed. The company was notified.':'Request sent. The company will suggest another time.','ok')},
+ cvsave:()=>{save();toast('Your CV was saved.','ok')},
+ cvcopy:()=>{navigator.clipboard.writeText(cvText(me())).then(()=>toast('CV text copied.','ok')).catch(()=>toast('Copy is not allowed here. Select the preview text instead.','err'))},
+ ccv:d=>{navigator.clipboard.writeText(cvText(user(d.id))).then(()=>toast('CV text copied.','ok')).catch(()=>toast('Copy is not allowed here.','err'))},
+ readall:()=>{S.notifs.forEach(n=>{if(n.to===me().id)n.read=true});save();render()},
+ nopen:d=>{const n=S.notifs.find(x=>x.id===d.id);n.read=true;save();go(n.go||ROLE_HOME[me().role])},
+ capps:d=>go('cApps',{id:d.id}),
+ closeopp:d=>modal(`<h2>Close this opportunity?</h2><p class="sub">Students will no longer be able to apply.</p><div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn o" data-act="close">Cancel</button><button class="btn" data-act="doclose" data-id="${d.id}">Close opportunity</button></div>`),
+ doclose:d=>{opp(d.id).status='closed';save();close();render();toast('The opportunity was closed.')},
+ rmpt:d=>{P.d[d.k]=P.d[d.k].filter(x=>x!==d.v);render()},
+ postsub:()=>{
+  const d=P.d,e={};['title','type','major','city','dur','desc'].forEach(k=>{if(!String(d[k]).trim())e[k]='This field is required.'});
+  if(!d.deadline)e.deadline='This field is required.';else if(d.deadline<=today())e.deadline='Deadline cannot be in the past.';
+  if(d.minGpa!==''&&(isNaN(Number(d.minGpa))||Number(d.minGpa)<0||Number(d.minGpa)>5))e.minGpa='GPA must be between 0 and 5.00.';
+  if(!d.req.length)e.req='Add at least one required skill.';
+  if(Object.keys(e).length){P.err=e;render();window.scrollTo(0,0);return}
+  const u=me(),o={id:id('o'),title:d.title.trim(),org:u.org,owner:u.id,city:d.city.trim(),type:d.type,dur:d.dur,major:d.major,minGpa:d.minGpa===''?0:Number(d.minGpa),deadline:d.deadline,status:'pending',reqs:[...d.req.map(n=>({name:n,pri:'required',kind:'skill'})),...d.pref.map(n=>({name:n,pri:'preferred',kind:'skill'})),...d.rc.map(n=>({name:n,pri:'required',kind:'course'}))],desc:d.desc.trim(),rating:0,created:stamp()};
+  const dup=S.opps.some(x=>x.title.toLowerCase()===o.title.toLowerCase()&&x.org===o.org&&x.deadline===o.deadline);
+  S.opps.push(o);notify('admin',dup?'Possible duplicate opportunity':'New opportunity to review',`${o.org} submitted ${o.title}.`,'aDash');save();go('cOpps');toast('Your opportunity was sent to the administrator for approval.','ok')},
+ selapp:d=>{P.sel=d.id;render()},
+ savedec:d=>{const a=S.apps.find(x=>x.id===d.id),v=$('#dec').value;if(a.status===v)return toast('The status is already '+v+'.');a.status=v;a.hist.push({s:v,at:stamp()});notify(a.stu,'Application update',`Your application for ${opp(a.opp).title} is now: ${v}.`,'apps');save();render();toast('Status saved. The student was notified.','ok')},
+ ivform:d=>{const a=S.apps.find(x=>x.id===d.id);if(!['Under Review','Interview Scheduled'].includes(a.status))return toast('Set the application to Under Review before scheduling an interview.','err');
+  modal(`<h2>Schedule interview</h2><p class="sub">${esc(user(a.stu).name)} · ${esc(opp(a.opp).title)}</p><form data-form="iv" data-id="${a.id}" novalidate style="margin-top:14px"><label class="f"><span>Date and time *</span><input class="in" type="datetime-local" name="when"></label><label class="f"><span>Type *</span><select class="in" name="type">${opts(['Remote','In person'])}</select></label><label class="f"><span>Location or meeting link *</span><input class="in" name="where" placeholder="e.g. Microsoft Teams link"></label><div id="iverr"></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn o" data-act="close">Cancel</button><button class="btn">Save interview</button></div></form>`)},
+ review:d=>{
+  if(d.k==='opp'){const o=opp(d.id);modal(`<h2>${esc(o.title)}</h2><p class="sub">${esc(o.org)} · ${esc(o.city)} · ${esc(o.type)} · ${esc(o.dur)} · deadline ${fd(o.deadline)}</p><p style="font-size:14px">${esc(o.desc)}</p><div class="tags">${o.reqs.map(r=>`<span class="tag" style="padding-right:12px">${esc(r.name)} · ${r.pri}</span>`).join('')}${o.minGpa?`<span class="tag" style="padding-right:12px">GPA ≥ ${o.minGpa}</span>`:''}</div>${revForm(d)}`)}
+  else{const c=user(d.id);modal(`<h2>${esc(c.org)}</h2><p class="sub">Company registration · ${esc(c.email)} · ${esc(c.phone)}</p><div class="info">Uploaded: ${esc(c.doc||'commercial_registration.pdf')}</div>${revForm(d)}`)}},
+ approve:d=>{
+  if(d.k==='opp'){const o=opp(d.id);o.status='published';audit('Publish opportunity',o.title);notify(o.owner,'Opportunity published',`${o.title} is now visible to students.`,'cOpps');
+   let n=0;S.users.filter(s=>s.role==='student'&&s.nMatch!==false).forEach(s=>{const m=match(s,o);if(m&&m.pct>=ALERT){n++;notify(s.id,'New matching opportunity',`${o.title} at ${o.org} matches your profile at ${m.pct}%.`,'opps')}});
+   toast(`Opportunity published. ${n} student${n===1?'':'s'} with a high match ${n===1?'was':'were'} notified.`,'ok')}
+  else{const c=user(d.id);c.verified=true;audit('Verify company',c.org);notify(c.id,'Account verified','Your company account was verified. You can now post opportunities.','cOpps');toast('Company verified.','ok')}
+  save();close();render()},
+ reject:d=>{const r=$('#rr').value.trim();if(!r){$('#rr').classList.add('bad');$('#rrm').textContent='Please enter a reason.';return}
+  if(d.k==='opp'){const o=opp(d.id);o.status='rejected';o.reason=r;audit('Reject opportunity',o.title,r);notify(o.owner,'Opportunity rejected',`${o.title} was rejected: ${r}`,'cOpps')}
+  else{const c=user(d.id);c.rejected=true;c.verified=false;c.active=false;audit('Reject company',c.org,r);notify(c.id,'Registration rejected',r,'cOpps')}
+  save();close();render();toast('Rejected. The reason was sent.')}
+};
+const revForm=d=>`<label class="f" style="margin-top:14px"><span>Reason (required to reject)</span><textarea class="in" id="rr" placeholder="e.g. Commercial registration is unclear"></textarea><div class="emsg" id="rrm"></div></label><div class="row" style="justify-content:flex-end"><button class="btn red" data-act="reject" data-k="${d.k}" data-id="${d.id}">Reject</button><button class="btn" data-act="approve" data-k="${d.k}" data-id="${d.id}">Approve</button></div>`;
+
+/* ---------- changes ---------- */
+const C={
+ acct:t=>{P={type:t.value};render()},
+ dsort:t=>{P.sort=t.value;render()},
+ flt:t=>{P.f[t.dataset.k]=t.value;P.pg=1;render()},
+ planopp:t=>go('plan',{id:t.value}),
+ pf:t=>{P.d[t.dataset.k]=t.type==='checkbox'?t.checked:t.value},
+ addtag:t=>{if(t.value){P.d[t.dataset.k].push(t.value);render()}},
+ cert:t=>{const f=t.files[0];if(!f)return;const ok=/\.(pdf|jpe?g|png)$/i.test(f.name)&&f.size<=5*1024*1024;if(!ok)return toast('Only PDF, JPG or PNG files within the allowed size can be uploaded.','err');P.d.certs.push({n:f.name,s:$('#certSkill').value||'General',st:'Pending verification'});render();toast('Certificate added as Pending verification. Save your profile to keep it.','ok')},
+ afs:t=>{P.fs=t.value;P.sel=null;render()},
+ tpl:t=>{me().tpl=t.value;save();render()},
+ nshow:t=>{P.show=t.value;render()},
+ npref:t=>{me()[t.dataset.k]=t.checked;save();toast('Notification preferences saved.')},
+ post:t=>{P.d[t.dataset.k]=t.value},
+ addpt:t=>{if(t.value){P.d[t.dataset.k].push(t.value);if(P.err)delete P.err[t.dataset.k];render()}},
+ capp:t=>go('cApps',{id:t.value}),
+ csort:t=>{P.sort=t.value;render()},
+ cfs:t=>{P.fs=t.value;render()},
+ atf:t=>{P.tf=t.value;render()},
+ amj:t=>{P.mj=t.value;render()}
+};
+
+/* ---------- forms ---------- */
+const F={
+ login:f=>{
+  const email=f.email.value.trim().toLowerCase(),pw=f.pw.value,u=S.users.find(x=>x.email===email);
+  if((S.fails[email]||0)>=5){P={email,err:'Your account is temporarily locked. Please try again later or reset your password.'};return render()}
+  if(!u||u.pw!==pw){S.fails[email]=(S.fails[email]||0)+1;save();P={email,err:'The email or password is incorrect. Please try again.'};return render()}
+  if(u.rejected){P={email,err:'Your registration was not approved. Please contact the administrator.'};return render()}
+  if(u.role==='company'&&!u.verified){P={email,err:'Your organization is waiting for administrator verification.'};return render()}
+  if(!u.active){P={email,err:'Please activate your account from the verification email first.'};return render()}
+  S.fails[email]=0;S.session=u.id;save();go(ROLE_HOME[u.role])},
+ signup:f=>{
+  const g=n=>f.elements.namedItem(n),gv=n=>g(n)?g(n).value.trim():'';
+  const t=g('type').value,org=t!=='Student',v={email:gv('email'),name:gv('name'),org:gv('org'),phone:gv('phone')},pw=g('pw').value,e={};
+  if(!org&&!v.name)e.name='This field is required.';
+  if(org&&!v.org)e.org='This field is required.';if(org&&!v.phone)e.phone='This field is required.';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))e.email='Please enter a valid email address.';
+  else if(S.users.some(x=>x.email===v.email.toLowerCase()))e.email='This email is already registered.';
+  else if(!org&&!/\.edu\.sa$/i.test(v.email))e.email='Please use your university email address.';
+  if(pw.length<8||!/[a-z]/i.test(pw)||!/\d/.test(pw))e.pw='The password must be at least 8 characters and include letters and numbers.';
+  if(org){const fl=g('doc').files[0];if(!fl)e.doc='Upload your commercial registration as a PDF.';else if(!/\.pdf$/i.test(fl.name))e.doc='Only PDF files can be uploaded.'}
+  if(Object.keys(e).length){P={type:t,err:e,v};return render()}
+  const nid=id('u');
+  if(org){S.users.push({id:nid,role:'company',name:v.org+' HR',org:v.org,email:v.email.toLowerCase(),pw,verified:false,active:true,phone:v.phone,doc:g('doc').files[0].name,at:stamp(),provider:t==='Course Provider'});notify('admin','New '+t.toLowerCase()+' registration',`${v.org} is waiting for verification.`,'aDash')}
+  else S.users.push({id:nid,role:'student',name:v.name,email:v.email.toLowerCase(),pw,major:'',level:'',gpa:'',skills:[],courses:[],exp:[],certs:[],visible:true,phone:'',summary:'',tpl:'Classic',active:false,nMatch:true});
+  save();P={type:t,done:nid};render()},
+ search:f=>{P.f.q=f.q.value;P.pg=1;render()},
+ exp:f=>{const t=f.t.value.trim();if(!t)return toast('Please enter a title for the experience.','err');P.d.exp.push({t,k:f.k.value,d:f.d.value.trim()||'—'});render()},
+ iv:f=>{
+  const when=f.when.value,where=f.where.value.trim();
+  if(!when||!where||new Date(when)<=new Date()){$('#iverr').innerHTML='<p class="emsg" style="margin:0 0 12px">Please enter a future date and fill in all interview details.</p>';return}
+  const clash=S.apps.some(a=>a.id!==f.dataset.id&&a.iv&&a.iv.when===when&&opp(a.opp).owner===me().id);
+  const a=S.apps.find(x=>x.id===f.dataset.id);a.status='Interview Scheduled';a.iv={when,type:f.type.value,where,resp:'pending'};a.hist.push({s:'Interview Scheduled',at:stamp()});
+  notify(a.stu,'Interview scheduled',`${opp(a.opp).org} scheduled an interview for ${opp(a.opp).title} on ${fdt(when)}.`,'apps');save();close();render();toast(clash?'Saved. Note: this time conflicts with another interview.':'Interview saved. The student was notified.',clash?'':'ok')}
+};
+
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const tb=c.closest('table');c.dataset.l=(tb.tHead&&tb.tHead.rows[0].cells[i]?tb.tHead.rows[0].cells[i].textContent:'')}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;if(t.dataset.act==='ovclose'&&e.target!==t)return;const fn=A[t.dataset.act];if(fn){if(t.tagName!=='A')e.preventDefault();fn(t.dataset,t,e)}});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-chg]');if(t&&C[t.dataset.chg])C[t.dataset.chg](t)});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();F[f.dataset.form](f)});
+document.addEventListener('input',e=>{const t=e.target.closest('[data-live]');if(!t)return;me()[t.dataset.live]=t.value;const p=$('#cvp');if(p)p.outerHTML=cvPrev(me())});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+if(me())V=ROLE_HOME[me().role];
+render();
+}
+</script>
+</body>
+</html>
